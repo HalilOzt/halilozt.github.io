@@ -32,7 +32,7 @@ function navigate(){
  for(const a of document.querySelectorAll('nav a')){
   if(a.hash==='#'+active.id){
    a.setAttribute('aria-current','page');
-   document.title='Halil Öztürk | '+(active.id==='about'?'Economics':a.textContent);
+   document.title='Halil Ozturk | '+(active.id==='about'?'Economics':a.textContent);
   }else a.removeAttribute('aria-current');
  }
  menu(false);
@@ -40,17 +40,48 @@ function navigate(){
 }
 window.addEventListener('hashchange',navigate);
 navigate();
-const portrait=$('figure img'), still=$('canvas'), control=$('.pause');
-function pause(paused){
- if(paused) still.getContext('2d').drawImage(portrait,0,0);
- portrait.hidden=paused;
- still.hidden=!paused;
- control.setAttribute('aria-label',paused?'Play animation':'Pause animation');
- control.querySelector('path').setAttribute('d',paused?'M6 3L21 12 6 21Z':'M6 4h4v16H6zm8 0h4v16h-4z');
-}
-control.onclick=()=>pause(!portrait.hidden);
-if(matchMedia('(prefers-reduced-motion: reduce)').matches){
- if(portrait.complete) pause(true);
- else portrait.onload=()=>pause(true);
-}
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',event=>{if(a.hash===location.hash){event.preventDefault();window.scrollTo(0,0)}}));
+const shelf = $('.shelf');
+const viewer = $('dialog');
+const books = Array.from(shelf.children);
+let current = 0;
+function arrange() {
+ books.forEach((book,i)=>{
+  const tilt = ((i*41+3)%25)-12;
+  book.style.setProperty('--tilt',tilt+'deg');
+  book.style.setProperty('--offset',((i*17+7)%29-14)+'%');
+  book.style.setProperty('--size',0.85+((i*13)%19)/100);
+  book.style.setProperty('--shift',((i*11)%9-4)+'%');
+ });
+ shelf.replaceChildren(...books);
+}
+function displayBook(i){
+ current=(i+books.length)%books.length;
+ const book=books[current];
+ $('dialog img').src=book.querySelector('img').src;
+ $('#book-title').textContent=book.dataset.title;
+ $('#author').textContent=book.dataset.author;
+ $('.pager span').textContent=(current+1)+' / '+books.length;
+ if(!viewer.open) viewer.showModal();
+}
+arrange();
+shelf.addEventListener('click',e=>{
+ const book=e.target.closest('.book');
+ if(book) displayBook(books.indexOf(book));
+});
+$('#shuffle').onclick=()=>{
+ for(let i=books.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [books[i],books[j]]=[books[j],books[i]];
+ }
+ arrange();
+};
+$('#prev').onclick=()=>displayBook(current-1);
+$('#next').onclick=()=>displayBook(current+1);
+$('#close').onclick=()=>viewer.close();
+viewer.onkeydown=e=>{
+ if(e.key==='ArrowLeft') displayBook(current-1);
+ if(e.key==='ArrowRight') displayBook(current+1);
+};
+viewer.onclick=e=>{if(e.target===viewer) viewer.close()};
+window.addEventListener('hashchange',()=>viewer.close());
