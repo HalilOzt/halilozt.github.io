@@ -1,4 +1,21 @@
 const $ = selector => document.querySelector(selector);
+const portrait = $('figure img');
+const still = $('figure canvas');
+const toggle = $('.portrait-toggle');
+function setPortraitMotion(playing) {
+ portrait.hidden = !playing;
+ still.hidden = playing;
+ toggle.classList.toggle('play', !playing);
+ toggle.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
+}
+function enablePortraitControls() {
+ still.getContext('2d').drawImage(portrait, 0, 0);
+ toggle.hidden = false;
+ toggle.onclick = () => setPortraitMotion(portrait.hidden);
+ setPortraitMotion(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+if (portrait.naturalWidth && portrait.complete) enablePortraitControls();
+else portrait.addEventListener('load', enablePortraitControls, {once:true});
 const series = (n,draw) => Array.from({length:n},(_,i)=>draw(i)).join('');
 $('.waves').innerHTML = series(42,i=>`<path d="M-10 ${340+i*3} C380 ${460+i*2} 320 ${40+9*i} 650 ${160+6*i} S920 ${50+i*5} 1070 ${45+i*5}"/>`);
 const illustrations = {

@@ -36,7 +36,10 @@ h2,.mark,.page h1{color:#551127}
 .social{gap:26px;margin-top:28px;font-size:15px;font-weight:550}
 figure{position:relative;margin:0 12px 0 0}
 figure:before{content:"";position:absolute;inset:12px -12px -12px 12px;border:1px solid #e4b57e;border-radius:9px;z-index:-1;background:#481020}
-figure img{display:block;width:100%;height:auto;border-radius:8px}
+figure img,figure canvas{display:block;width:100%;height:auto;border-radius:8px}
+.portrait-toggle{position:absolute;bottom:10px;right:10px;width:36px;height:36px;justify-content:center;background:#250914cb;border:1px solid #ffffff90;color:white;border-radius:50%}
+.portrait-toggle:before{content:"";width:4px;height:12px;border-inline:4px solid}
+.portrait-toggle.play:before{width:0;height:0;border:7px solid transparent;border-right:none;border-left:11px solid white;margin-left:3px}
 .selected{padding:54px 0 28px}
 .row,footer{justify-content:space-between}
 h2{font-size:clamp(32px,3.4vw,44px)}
